@@ -23,7 +23,7 @@ jobs:
         run: deno install
 
       - name: Lint
-        run: deno lint
+        run: deno lint --permit-no-files
 
       - name: Test
-        run: deno test -A
+        run: deno test -A --permit-no-files

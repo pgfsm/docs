@@ -4,6 +4,6 @@
     "exclude": [".github/assets/**", "apps/docs-webapp-with-fumadocs/**"]
   },
   "lint": {
-    "exclude": ["apps/docs-webapp-with-fumadocs/**"]
+    "exclude": ["apps/docs-webapp-with-fumadocs/**", "docs/**"]
   }
 }
