@@ -4,8 +4,9 @@ title = "docs gitleaks config"
 useDefault = true
 
 # Add project-specific allowlist entries here, e.g. for known-safe demo
-# tokens shipped by local dev tooling.
-[allowlist]
-description = "Project-specific allowlist"
-regexes = []
-paths = []
+# tokens shipped by local dev tooling. Uncomment once there is at least one
+# entry: gitleaks >= 8.25 rejects an allowlist with no checks.
+# [allowlist]
+# description = "Project-specific allowlist"
+# regexes = []
+# paths = []
