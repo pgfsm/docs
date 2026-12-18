@@ -1,4 +1,89 @@
 # Docs
 
-- [Hello World](/docs): Your favourite docs framework.
-- [Test](/docs/test): This is another page
+- [pgFSM](/docs): A framework for running versioned finite state machines inside PostgreSQL.
+- [Getting Started](/docs/getting-started): Quick-start guide for building an FSM app against the published @pgfsm/* packages: design, scaffold, run the workers, and control the cluster.
+- Guides
+  - [FSM Framework — Developer Guide](/docs/guides/developer-guide): In-repo development guide for building and debugging fsm-compiler-ts, fsm-sync-worker-ts, and fsm-core-async-op-worker from source with deno run.
+  - [Tooling](/docs/guides/tooling): Catalogue of every tool used in this polyglot (Deno/TypeScript, Node, Rust) repository, grouped by purpose, for local development and CI/CD.
+- Architecture
+  - ADRs
+    - [Architecture Decision Records](/docs/architecture/adr): Index of architecture decision records across the monorepo, cross-cutting and per-package.
+    - [ADR-001: Logging Library — LogTape for @pgfsm/worker, @pgfsm/db, @pgfsm/compiler](/docs/architecture/adr/adr-001-logging-library): Decision to standardize on LogTape for structured logging across @pgfsm/worker, @pgfsm/db, and @pgfsm/compiler.
+    - [ADR-002: FSM Worker Execution Model Evolution](/docs/architecture/adr/adr-002-fsm-sync-operation-worker-execution-model): Evolution of the FSM sync-operation worker's process model and dispatch strategy through three stages.
+    - [ADR-003: Polyglot Actor Execution Model — Activity-Tier Architecture & Compiled-Language IPC](/docs/architecture/adr/adr-003-fsm-async-operation-polyglot-actor-execution-model): Activity-tier architecture and compiled-language IPC decisions for running polyglot (TypeScript/Python/Rust/Go) actor workers.
+  - Specs
+    - [Design Specs](/docs/architecture/specs): How design specs work, their lifecycle from Draft to Accepted/Implemented, and an index of current specs.
+    - [SPEC-002: Proto Contract Ownership Moves to `fsm-proto-codegen`](/docs/architecture/specs/spec-002-proto-contracts-in-codegen-package): Moves ownership of the polyglot actor .proto contracts into fsm-proto-codegen as their source of truth.
+    - [SPEC-003: Replace the fsmscheduler TS Process with pg_cron](/docs/architecture/specs/spec-003-pgcron-fsm-scheduler): Replaces the standing fsmscheduler TypeScript process with a pg_cron-driven, one-shot deploy-time job.
+    - [Spec Template](/docs/architecture/specs/template): Template to copy when starting a new design spec.
+  - [Schema Change Propagation](/docs/architecture/schema-change-propagation): How a schema edit in packages/database-src propagates through generated types to every downstream package that consumes them.
+- Known Issues
+  - Limitations
+    - [Limitations Index](/docs/known-issues/limitations): Cross-cutting known constraints tracked across the monorepo; package-specific limitations live in each package's own docs.
+    - [Limitation: pgmq Queue Name Length (47 characters)](/docs/known-issues/limitations/pgmq-queue-name-length): pgmq's internal table-name prefixing caps partitioned queue names at 47 characters, constraining FSM and async-operation naming conventions.
+  - Todo
+    - [TODO Index](/docs/known-issues/todo): Cross-cutting pending work tracked across the monorepo; package-specific TODOs live in each package's own docs.
+    - [pgmq Queue Name Length — TODOs](/docs/known-issues/todo/pgmq-queue-name-length): Tracked tasks for adding runtime and compile-time validation of the 47-character pgmq queue name limit.
+- Packages
+  - [Packages](/docs/packages): The published and internal packages that make up the pgFSM framework.
+  - fsm-compiler-ts
+    - [@pgfsm/compiler](/docs/packages/fsm-compiler-ts): FSM JSON compiler for PostgreSQL-backed state machines: generates fsm.json, scaffolds operation-logic stubs, validates them, and loads the result into the database.
+    - Guides
+      - [fsm-compiler-ts CLI — Usage Reference](/docs/packages/fsm-compiler-ts/guides/cli-usage): Full CLI flag reference for the fsm-compiler-ts / @pgfsm/compiler command.
+    - Reference
+      - [FSM Definition Format](/docs/packages/fsm-compiler-ts/reference/fsm-definition-format): The fsm.json schema an FSM definition must follow, derived from XState 5's internal JSON representation.
+    - PRDs
+      - [PRD — Design your FSM JSON schema](/docs/packages/fsm-compiler-ts/prd/prd-001-design-fsm-json-schema): Product requirements for designing and validating the versioned fsm.json that PostgreSQL loads and executes.
+      - [PRD-002 — Scaffold async operation logic (actors / `invoke` objects)](/docs/packages/fsm-compiler-ts/prd/prd-002-scaffold-async-operation-logic): Product requirements for scaffolding base actor / invoke-object stub code from a compiled fsm.json.
+      - [PRD-003 — Scaffold sync operation logic (actions / guards / delays)](/docs/packages/fsm-compiler-ts/prd/prd-003-scaffold-sync-operation-logic): Product requirements for scaffolding base action/guard/delay stub code from a compiled fsm.json.
+      - [PRD-004 — Validate async operation logic](/docs/packages/fsm-compiler-ts/prd/prd-004-validate-async-operation-logic): Product requirements for validating that implemented async operation logic matches its fsm.json declarations.
+      - [PRD-005 — Validate sync operation logic](/docs/packages/fsm-compiler-ts/prd/prd-005-validate-sync-operation-logic): Product requirements for validating that implemented sync operation logic matches its fsm.json declarations.
+    - Todo
+      - [fsm-compiler-ts — TODO](/docs/packages/fsm-compiler-ts/todo/todo): Gaps tracked against the compiler's PRDs, including adopting schema v3 and wiring fsmLanguage.
+      - [fsm-compiler-ts — CLI Gaps](/docs/packages/fsm-compiler-ts/todo/cli-gaps): Audit of the CLI's command implementations against the compiler's actual function signatures.
+  - fsm-sync-worker-ts
+    - [@pgfsm/sync-worker](/docs/packages/fsm-sync-worker-ts): The out-of-band worker fleet -- fsmlet, fsmscheduler, fsmctl, and a pg_cron alternative -- that drives FSM instances forward.
+    - Guides
+      - [fsm-sync-worker-ts — CLI Usage Guide](/docs/packages/fsm-sync-worker-ts/guides/cli-usage): Usage reference for the package's four CLIs: fsmlet, fsmscheduler, fsmctl, and pgcron.
+  - fsm-core-async-op-worker
+    - [@pgfsm/async-worker](/docs/packages/fsm-core-async-op-worker): The Activity Gateway that dispatches async-operation FSM work to polyglot (TypeScript/Python/Rust/Go) actor workers.
+    - Guides
+      - [fsm-core-async-op-worker — CLI Usage Guide](/docs/packages/fsm-core-async-op-worker/guides/cli-usage): Usage reference for the async-operation-worker-gateway process and its -ctl companion CLI.
+    - [Goal: `fsm-core-async-op-worker`](/docs/packages/fsm-core-async-op-worker/goal): Scoping and design record for fsm-core-async-op-worker as a standalone alternative to fsm-async-worker-ts.
+  - fsm-async-worker-ts
+    - [fsm-async-worker-ts](/docs/packages/fsm-async-worker-ts): The superseded predecessor to fsm-core-async-op-worker, kept runnable for reference.
+    - Guides
+      - [fsm-async-worker-ts — CLI Usage Guide](/docs/packages/fsm-async-worker-ts/guides/cli-usage): Usage reference for the package's three CLIs: async-operation-workerlet, async-operation-scheduler, and async-operation-ctl.
+  - fsm-core-db-ts
+    - [fsm-core-db-ts — Database Access Layer](/docs/packages/fsm-core-db-ts): TypeScript wrappers over the PostgreSQL functions in the fsm_core schema -- the only layer in the codebase that speaks SQL directly.
+  - fsm-logging-ts
+    - [fsm-logging-ts — Shared Logging Foundation](/docs/packages/fsm-logging-ts): The single owner of logging config for the repo, wrapping LogTape with one configurator and a shared category vocabulary.
+  - fsm-proto-codegen
+    - [@pgfsm/proto-codegen](/docs/packages/fsm-proto-codegen): Buf-driven .proto to multi-language stub generation, and the source-of-truth home for this repo's .proto contracts.
+  - database-src
+    - [fsm_core](/docs/packages/database-src): A finite state machine engine that runs entirely inside PostgreSQL -- states, transitions, guards, and event history as first-class database objects.
+    - ADRs
+      - [ADR-001: Do Not Use PostgreSQL Row Security Policies (RLS) in fsm_core](/docs/packages/database-src/adr/adr-001-rls-policy): Decision not to use PostgreSQL Row Level Security policies in fsm_core.
+      - [ADR-002: Node.js + npm, with a Pinned `supabase` CLI Version, for `database-src`](/docs/packages/database-src/adr/adr-002-nodejs-npm-pinned-supabase-cli): Decision to run database-src on Node.js + npm with a pinned supabase CLI version rather than Deno.
+    - Guides
+      - [Development Setup](/docs/packages/database-src/guides/development): Runtime requirements and setup steps for developing against database-src.
+      - [Release Workflow](/docs/packages/database-src/guides/release): How versioned release migrations are computed and cut for database-src.
+    - Reference
+      - [PostgreSQL → TypeScript Function Mapping](/docs/packages/database-src/reference/pg-ts-function-mapping): Maps each PostgreSQL fsm_core function to its TypeScript wrapper in fsm-core-db-ts.
+      - [PostgreSQL v1 Functions (Superseded by v2)](/docs/packages/database-src/reference/pg-v1-functions): Reference for v1 PostgreSQL functions that have no TypeScript wrappers, superseded by their v2 equivalents.
+      - [PostgreSQL v1 Functions — `p_*` Argument Rename Suggestions](/docs/packages/database-src/reference/pg-v1-argument-rename-suggestions): Suggested p_ to input_ argument renames for v1 functions, provided for completeness and not applied to the v1 schema.
+  - database-src-extension
+    - [FSM Postgres Extension](/docs/packages/database-src-extension): An unadopted Rust/pgrx PostgreSQL extension explored as an alternative to the SQL/PL/pgSQL migrations in database-src.
+    - [Testing the fsm_core PostgreSQL Extension](/docs/packages/database-src-extension/testing): Prerequisites and steps for running the fsm_core PostgreSQL extension's test suite.
+    - ADRs
+      - [ADR-001: Use SQL/PL/pgSQL for PostgreSQL Extension Development](/docs/packages/database-src-extension/adr/adr-001-language-to-use-for-pg-extension): Decision to use SQL/PL/pgSQL rather than Rust/pgrx or C for PostgreSQL extension development.
+      - [Extension Creation Approach Q&A](/docs/packages/database-src-extension/adr/extension-creation-approach-qa): Exploratory Q&A comparing Rust/pgrx, SQL/PL/pgSQL, and C for building a Postgres extension.
+    - Guides
+      - [pgrx (Rust-based Postgres Extension Tool) Prerequisites on macOS](/docs/packages/database-src-extension/guides/prerequisites-install): macOS prerequisites for building PostgreSQL extensions in Rust with pgrx.
+      - [Initializing pgrx for a Specific Postgres Version](/docs/packages/database-src-extension/guides/pgrx-help): How to initialize pgrx for a target PostgreSQL version.
+    - Todo
+      - [PGXN Publish](/docs/packages/database-src-extension/todo/pgxn-publish): Tracked tasks for verifying the PGXN build, publish, and install round-trip.
+    - [fsm_core_dependency Helper Project](/docs/packages/database-src-extension/fsm-core-dependency): Helper Python project for installing the pgxn CLI and downloading PostgreSQL extensions needed for fsm_core development.
+- Apps
+  - [Apps](/docs/apps): Deployable pgFSM applications.
+  - [fsm-core-example — Example FSM Definitions](/docs/apps/fsm-core-example): Reference FSM definitions -- creditCheck, carVitals, taskMachineConfig, vitalsWorkflow -- used for development and testing.
