@@ -1,1 +1,0 @@
-import{n as e,t}from"./orama-static-DgNEJIc7.js";export{t as oramaStaticClient,e as staticClient};

@@ -6,9 +6,9 @@ import { fumadocsMdx } from 'fumadocs-mdx/vite';
 import { nitro } from 'nitro/vite';
 
 export default defineConfig(({ command }) => ({
-  // Served on GitHub Pages as a project page at https://pgfsm.github.io/docs/,
-  // so all built asset URLs need the /docs/ prefix.
-  base: '/docs/',
+  // Served on GitHub Pages at the custom domain https://docs.pgfsm.dev/ (see
+  // public/CNAME), i.e. from the domain root, so no base-path prefix.
+  base: '/',
   server: {
     port: 3000,
   },
@@ -16,12 +16,13 @@ export default defineConfig(({ command }) => ({
     fumadocsMdx(),
     tailwindcss(),
     tanstackStart({
-      spa: {
+      // Fully static prerender, no SPA shell: GitHub Pages can't rewrite
+      // unknown routes to a shell anyway, and SPA mode's shell page is also
+      // keyed at '/', which (with base '/') replaced the real homepage so no
+      // root index.html was emitted.
+      prerender: {
         enabled: true,
-        prerender: {
-          enabled: true,
-          crawlLinks: true,
-        },
+        crawlLinks: true,
       },
 
       pages: [
